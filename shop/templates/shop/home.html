@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Home - ShopEasy{% endblock %}
+{% block content %}
+<div class="p-5 mb-4 bg-light rounded-3">
+    <h1 class="display-5 fw-bold">Welcome to ShopEasy</h1>
+    <p class="col-md-8 fs-5">Quality products, great prices, fast delivery.</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'product_list' %}">Shop Now</a>
+</div>
+
+<h3 class="mb-3">Shop by Category</h3>
+<div class="row mb-4">
+    {% for cat in categories %}
+    <div class="col-6 col-md-3 mb-3">
+        <a href="{% url 'product_list' %}?category={{ cat.slug }}" class="text-decoration-none">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-dark">{{ cat.name }}</h6>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% empty %}
+    <p class="text-muted">No categories yet — add some in the admin.</p>
+    {% endfor %}
+</div>
+
+<h3 class="mb-3">Featured Products</h3>
+<div class="row">
+    {% for product in featured %}
+    <div class="col-6 col-md-3 mb-4">
+        <div class="card h-100">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="card-img-top" style="height:180px;object-fit:cover;">
+            {% endif %}
+            <div class="card-body">
+                <h6 class="card-title">{{ product.name }}</h6>
+                <p class="card-text fw-bold">₹{{ product.get_display_price }}</p>
+                <a href="{{ product.get_absolute_url }}" class="btn btn-sm btn-outline-primary">View</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">No featured products yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

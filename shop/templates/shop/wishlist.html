@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Wishlist{% endblock %}
+{% block content %}
+<h3 class="mb-4">My Wishlist</h3>
+<div class="row">
+    {% for item in items %}
+    <div class="col-6 col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6>{{ item.product.name }}</h6>
+                <p class="fw-bold">₹{{ item.product.get_display_price }}</p>
+                <a href="{{ item.product.get_absolute_url }}" class="btn btn-sm btn-outline-primary">View</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">Your wishlist is empty.</p>
+    {% endfor %}
+</div>
+{% endblock %}

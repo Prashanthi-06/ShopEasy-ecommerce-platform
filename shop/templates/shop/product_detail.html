@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-5">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" class="img-fluid rounded">
+        {% else %}
+            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height:300px;">No image</div>
+        {% endif %}
+    </div>
+    <div class="col-md-7">
+        <h2>{{ product.name }}</h2>
+        <p class="text-muted">{{ product.category.name }}</p>
+        <h4 class="fw-bold">
+            ₹{{ product.get_display_price }}
+            {% if product.discount_price %}<small class="text-muted text-decoration-line-through">₹{{ product.price }}</small>{% endif %}
+        </h4>
+        <p>{{ product.description }}</p>
+        {% if product.in_stock %}
+            <p class="text-success">In stock ({{ product.stock }} available)</p>
+            <form method="post" action="{% url 'cart_add' product.id %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" style="width:90px;">
+                <button type="submit" class="btn btn-primary">Add to Cart</button>
+            </form>
+        {% else %}
+            <p class="text-danger">Out of stock</p>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'wishlist_toggle' product.id %}" class="mt-2">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                {% if in_wishlist %}♥ Remove from Wishlist{% else %}♡ Add to Wishlist{% endif %}
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if related %}
+<h4 class="mt-5">Related Products</h4>
+<div class="row">
+    {% for p in related %}
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6>{{ p.name }}</h6>
+                <p class="fw-bold">₹{{ p.get_display_price }}</p>
+                <a href="{{ p.get_absolute_url }}" class="btn btn-sm btn-outline-primary">View</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
